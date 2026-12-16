@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>EthosCycle | Device Lifecycle Management</title>
+
+
+<style>
+            :root {
+                --bg: #f4f3ee;
+                --paper: #fff;
+                --ink: #172b40;
+                --muted: #4c6072;
+                --navy: #102b43;
+                --blue: #1859a0;
+                --mint: #116e5e;
+                --line: #cdd7d5;
+                --soft: #f4f8fb;
+                --selected: #eaf3ff;
+                --radius: 14px;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+            }
+            button,
+            input,
+            select {
+                font: inherit;
+            }
+            button {
+                cursor: pointer;
+            }
+            button:disabled {
+                cursor: default;
+                opacity: 0.65;
+            }
+            [hidden],
+            .hidden {
+                display: none !important;
+            }
+            ::selection {
+                background: #c6e5df;
+                color: var(--navy);
+            }
+            :focus-visible {
+                outline: 3px solid #1874b4;
+                outline-offset: 3px;
+            }
+            :where(h1, h2) {
+                scroll-margin-block-start: 22px;
+            }
+            a {
+                color: var(--blue);
+                text-underline-offset: 0.18em;
+            }
+            p {
+                max-width: 70ch;
+            }
+            h1,
+            h2,
+            h3,
+            p {
+                margin-top: 0;
+            }
+            h1,
+            h2,
+            h3 {
+                line-height: 1.15;
+                text-wrap: balance;
+            }
+            h1 {
+                font-size: clamp(2.35rem, 5.7vw, 4.7rem);
+                letter-spacing: -0.04em;
+                margin-bottom: 20px;
+            }
+            h2 {
+                font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+                letter-spacing: -0.035em;
+                margin-bottom: 10px;
+            }
+            h3 {
+                font-size: 1.22rem;
+                letter-spacing: -0.02em;
+                margin-bottom: 10px;
+            }
+            :where(section, h1, h2)[tabindex="-1"]:focus {
+                outline: none;
+            }
+            .shell {
+                width: min(100% - 48px, 1220px);
+                margin-inline: auto;
+            }
+            .top {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                padding-block: 25px 17px;
+            }
+            .brand {
+                font-weight: 800;
+                font-size: 1.35rem;
+                line-height: 1.15;
+                letter-spacing: -0.035em;
+            }
+            .brand small {
+                display: block;
+                margin-top: 5px;
+                font-weight: 600;
+                font-size: 0.75rem;
+                letter-spacing: 0.01em;
+                color: var(--muted);
+            }
+            .site-nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 20px;
+                border-bottom: 1px solid var(--line);
+                margin-bottom: 24px;
+            }
+            .site-nav a {
+                position: relative;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                color: var(--muted);
+                text-decoration: none;
+                font-size: 0.88rem;
+                font-weight: 680;
+                padding-inline: 3px;
+            }
+            .site-nav a:hover,
+            .site-nav a[aria-current] {
+                color: var(--blue);
+            }
+            .nav-marker {
+                visibility: hidden;
+                position: absolute;
+                inset: auto 0 -1px;
+                height: 3px;
+                background: var(--blue);
+                transform-origin: left center;
+                pointer-events: none;
+            }
+            .site-nav a[aria-current="page"] .nav-marker {
+                visibility: visible;
+            }
+            .casebook-intro {
+                display: grid;
+                grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+                align-items: end;
+                gap: clamp(20px, 7vw, 110px);
+                padding: clamp(14px, 4vw, 56px) 0 clamp(32px, 5vw, 62px);
+            }
+            .casebook-intro h1,
+            .sim-hero h1,
+            :is(#advanced, #refs) > h2 {
+                font-family: Georgia, "Times New Roman", serif;
+                font-weight: 400;
+                letter-spacing: -0.04em;
+            }
+            .casebook-intro h1 {
+                max-width: 13ch;
+                margin-bottom: 0;
+                line-height: 1.02;
+                text-wrap: initial;
+            }
+            .casebook-intro p {
+                margin-bottom: 0;
+                color: var(--muted);
+            }
+            .casebook-intro .project-meta {
+                font-size: 0.875rem;
+                font-weight: 700;
+                color: var(--mint);
+                margin-top: 14px;
+            }
+            .case-index h2 {
+                font-size: 1.25rem;
+                margin-bottom: 12px;
+            }
+            .case-index ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                border-top: 2px solid var(--navy);
+            }
+            .case-index li {
+                border-bottom: 1px solid #b6c5c3;
+            }
+            .case-entry {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto 20px;
+                align-items: center;
+                gap: 20px;
+                width: 100%;
+                padding: 17px 12px;
+                border: 0;
+                background: transparent;
+                color: var(--ink);
+                text-align: left;
+            }
+            .case-entry:hover {
+                background: #e6eeea;
+            }
+            .case-entry:focus-visible {
+                position: relative;
+                outline-offset: -2px;
+            }
+            .case-entry strong {
+                display: block;
+                font-size: clamp(1.02rem, 2vw, 1.21rem);
+                line-height: 1.25;
+                letter-spacing: -0.015em;
+            }
+            .case-entry-description {
+                display: block;
+                margin-top: 4px;
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+            .case-entry-settings {
+                color: var(--muted);
+                font-variant-numeric: tabular-nums;
+                text-align: right;
+                font-size: 0.85rem;
+            }
+            .case-entry-arrow {
+                color: var(--mint);
+                font-size: 1.25rem;
+                text-align: right;
+            }
+            .project-info {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: clamp(20px, 5vw, 70px);
+                padding: 30px 0 4px;
+            }
+            .project-info h2 {
+                font-size: 1rem;
+            }
+            .project-info p,
+            .project-info ul {
+                color: var(--muted);
+                margin: 0;
+                padding: 0;
+                list-style: none;
+                font-size: 0.88rem;
+            }
+            .project-info ul {
+                display: flex;
+                flex-wrap: wrap;
+                column-gap: 16px;
+                row-gap: 2px;
+            }
+            .sim-hero {
+                padding: 12px 0 14px;
+            }
+            .sim-hero h1 {
+                font-size: clamp(2rem, 4.6vw, 3.5rem);
+                margin-bottom: 10px;
+            }
+            .sim-hero p {
+                color: var(--muted);
+                margin-bottom: 0;
+            }
+            .steps {
+                margin: 19px 0 16px;
+                scroll-margin-block-start: 12px;
+            }
+            .steps ol {
+                list-style: none;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                padding: 0;
+                margin: 0;
+                gap: 6px;
+            }
+            .step {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                min-height: 52px;
+                width: 100%;
+                border: 0;
+                border-top: 3px solid var(--line);
+                background: transparent;
+                text-align: left;
+                color: var(--muted);
+                padding: 7px 9px;
+                font-size: 0.85rem;
+                font-weight: 650;
+            }
+            .step span {
+                font-variant-numeric: tabular-nums;
+                font-size: 0.76rem;
+            }
+            .step:hover,
+            .step[aria-current="step"] {
+                color: var(--blue);
+                background: var(--selected);
+                border-color: var(--blue);
+            }
+            .step.complete:not(:hover) {
+                border-color: var(--mint);
+            }
+            .panel {
+                background: var(--paper);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                padding: clamp(17px, 3vw, 34px);
+                min-width: 0;
+            }
+            .muted,
+            .mini {
+                color: var(--muted);
+            }
+            .mini,
+            small {
+                font-size: 0.875rem;
+            }
+            .grid,
+            .two {
+                display: grid;
+                gap: 15px;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .two {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px;
+            }
+            .case,
+            .choice {
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--paper);
+                color: var(--ink);
+                text-align: left;
+                padding: 18px;
+            }
+            .case {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .case strong,
+            .choice strong {
+                font-weight: 760;
+            }
+            .case .case-copy,
+            .choice small {
+                color: var(--muted);
+                display: block;
+                font-size: 0.9rem;
+            }
+            .case:hover,
+            .choice:hover,
+            .btn:hover {
+                border-color: var(--blue);
+            }
+            .case.selected,
+            .choice.selected {
+                border-color: var(--blue);
+                background: var(--selected);
+            }
+            .case-mark,
+            .tick {
+                width: 17px;
+                height: 17px;
+                border: 1px solid #71889d;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                flex: 0 0 17px;
+            }
+            [aria-pressed="true"] :is(.case-mark, .tick) {
+                border-color: var(--blue);
+            }
+            [aria-pressed="true"] :is(.case-mark, .tick)::after {
+                content: "";
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: var(--blue);
+            }
+            .case-mark {
+                margin-bottom: 8px;
+            }
+            .choice {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                width: 100%;
+            }
+            .choice + .choice {
+                margin-top: 9px;
+            }
+            .actions {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 9px;
+                margin-top: 23px;
+            }
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 44px;
+                padding: 9px 16px;
+                border: 1px solid var(--line);
+                background: var(--paper);
+                color: var(--ink);
+                border-radius: 9px;
+                font-size: 0.91rem;
+                font-weight: 720;
+                text-decoration: none;
+            }
+            .btn.primary,
+            .btn.dark {
+                background: var(--blue);
+                border-color: var(--blue);
+                color: white;
+            }
+            .btn.primary:hover,
+            .btn.dark:hover {
+                background: #12477f;
+            }
+            .workspace {
+                display: grid;
+                grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+                gap: 23px;
+                align-items: start;
+                margin-top: 21px;
+            }
+            .workspace-controls .two {
+                gap: 14px;
+            }
+            .workspace-impact {
+                position: sticky;
+                top: 14px;
+                min-width: 0;
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 14px;
+            }
+            .field label {
+                font-weight: 680;
+                font-size: 0.85rem;
+            }
+            .field :is(input, select) {
+                width: 100%;
+                min-width: 0;
+                min-height: 48px;
+                border: 1px solid #748fa7;
+                border-radius: 11px;
+                padding: 9px 12px;
+                background-color: #f5f8fc;
+                color: var(--ink);
+                caret-color: var(--blue);
+                font-variant-numeric: tabular-nums;
+                transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+            }
+            .field select {
+                appearance: none;
+                cursor: pointer;
+                padding-inline-end: 36px;
+                text-overflow: ellipsis;
+                background-image: linear-gradient(45deg, transparent 49%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 51%);
+                background-position: right 18px center, right 13px center;
+                background-repeat: no-repeat;
+                background-size: 5px 5px;
+            }
+            .field :is(input, select):hover {
+                border-color: #52748e;
+                background-color: var(--paper);
+            }
+            .field :is(input, select):focus {
+                border-color: var(--blue);
+                background-color: var(--paper);
+                box-shadow: 0 0 0 3px #1859a025;
+            }
+            .field :is(input, select):focus-visible {
+                outline: 2px solid var(--blue);
+                outline-offset: 1px;
+            }
+            .field input[aria-invalid] {
+                border-color: #a3382a;
+                background-color: #fff7f4;
+            }
+            .field input[aria-invalid]:focus-visible {
+                outline-color: #a3382a;
+            }
+            @media (forced-colors: active) {
+                .field select {
+                    appearance: auto;
+                    background-image: none;
+                    padding-inline-end: 12px;
+                }
+            }
+            .field-error {
+                font-size: 0.81rem;
+                color: #8f2a20;
+            }
+            .hybrid-preview {
+                padding: clamp(13px, 2vw, 22px);
+                background: var(--soft);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+            }
+            #stage2 .hybrid-preview {
+                margin-top: 22px;
+            }
+            .preview-head p {
+                margin-bottom: 10px;
+            }
+            .tag {
+                display: inline-block;
+                padding: 4px 9px;
+                border-radius: 7px;
+                background: #e1efeb;
+                color: #1b584b;
+                font-weight: 700;
+                font-size: 0.78rem;
+            }
+            .live-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0 16px;
+                margin-top: 10px;
+            }
+            .workspace-impact .live-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .live-item {
+                border-top: 1px solid var(--line);
+                padding: 9px 0;
+            }
+            .live-title,
+            .score .head {
+                display: flex;
+                gap: 6px;
+                align-items: baseline;
+                justify-content: space-between;
+                font-size: 0.82rem;
+                font-weight: 650;
+            }
+            .live-value,
+            .score b {
+                font-size: 1.22rem;
+                font-variant-numeric: tabular-nums;
+            }
+            .live-track,
+            .track {
+                height: 7px;
+                background: #dce7ee;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-top: 6px;
+            }
+            .live-bar,
+            .fill {
+                height: 100%;
+                clip-path: inset(0 var(--unfilled) 0 0 round 8px);
+                background-color: var(--bar-color);
+            }
+            .live-bar {
+                transition: clip-path 360ms cubic-bezier(0.2, 0.8, 0.25, 1), background-color 240ms ease;
+            }
+            .fill {
+                animation: reveal-score 440ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+            }
+            @keyframes reveal-score {
+                from {
+                    clip-path: inset(0 100% 0 0 round 8px);
+                }
+            }
+            .site-nav a,
+            .step,
+            .btn,
+            .case,
+            .case-entry,
+            .choice {
+                transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+                    transform 140ms ease-out;
+            }
+            :is(.btn, .case, .case-entry, .choice):active {
+                transform: translateY(1px);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .live-bar,
+                .field :is(input, select),
+                .site-nav a,
+                .step,
+                .btn,
+                .case,
+                .case-entry,
+                .choice {
+                    transition: none;
+                }
+                :is(.btn, .case, .case-entry, .choice):active {
+                    transform: none;
+                }
+                .fill {
+                    animation: none;
+                }
+            }
+            .preview-foot {
+                margin-top: 12px;
+                padding-top: 11px;
+                border-top: 1px solid var(--line);
+                font-size: 0.87rem;
+                font-variant-numeric: tabular-nums;
+            }
+            .preview-foot strong {
+                color: var(--mint);
+            }
+            .preview-foot.over strong {
+                color: #8e3626;
+            }
+            .score,
+            .impact {
+                padding: 13px 0;
+                border-top: 1px solid var(--line);
+            }
+            .score p,
+            .impact p {
+                color: var(--muted);
+                font-size: 0.86rem;
+                margin: 7px 0 0;
+            }
+            .note,
+            .reflection {
+                background: var(--soft);
+                padding: 15px;
+                border-radius: 10px;
+            }
+            .note {
+                margin: 15px 0 0;
+                font-size: 0.9rem;
+            }
+            .note.alert {
+                background: #fff3e3;
+                color: #653a16;
+            }
+            .result-context {
+                margin: 25px 0;
+            }
+            .result-context p {
+                font-size: 0.92rem;
+            }
+            .document-section {
+                border-top: 1px solid var(--line);
+                margin-top: 25px;
+                padding-top: 22px;
+            }
+            .table-wrap {
+                overflow-x: auto;
+                margin: 12px 0;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.86rem;
+                font-variant-numeric: tabular-nums;
+            }
+            th,
+            td {
+                padding: 11px 12px;
+                text-align: left;
+                vertical-align: top;
+            }
+            tr + tr,
+            tbody tr:first-child {
+                border-top: 1px solid var(--line);
+            }
+            th {
+                background: var(--soft);
+            }
+            tr.selected {
+                background: var(--selected);
+            }
+            details {
+                border-top: 1px solid var(--line);
+                padding: 9px 0;
+            }
+            details p {
+                margin: 6px 0 0;
+            }
+            summary {
+                cursor: pointer;
+                font-weight: 680;
+                min-height: 30px;
+            }
+            .footer {
+                color: var(--muted);
+                font-size: 0.8rem;
+                margin: 35px 0 0;
+                padding: 17px 0 30px;
+                border-top: 1px solid var(--line);
+            }
+            @media (max-width: 960px) {
+                .workspace {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                .workspace-impact {
+                    position: static;
+                }
+            }
+            @media (max-width: 690px) {
+                .shell {
+                    width: calc(100% - 28px);
+                }
+                .top {
+                    padding-block: 16px 10px;
+                }
+                .site-nav {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    column-gap: 9px;
+                }
+                .site-nav a {
+                    font-size: 0.8rem;
+                }
+                .casebook-intro,
+                .grid,
+                .two {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+                .case-entry {
+                    grid-template-columns: minmax(0, 1fr) 20px;
+                    gap: 6px 12px;
+                    padding: 14px 7px;
+                }
+                .case-entry-settings {
+                    text-align: left;
+                }
+                .case-entry-arrow {
+                    grid-column: 2;
+                    grid-row: 1 / span 2;
+                }
+                .steps ol,
+                .live-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+                .steps ol {
+                    gap: 2px 10px;
+                }
+                .step {
+                    min-height: 44px;
+                }
+                .workspace-controls .two {
+                    gap: 0;
+                }
+                .field :is(input, select) {
+                    font-size: 16px;
+                }
+                .project-info {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media print {
+                .fill {
+                    animation: none;
+                }
+                body {
+                    background: white;
+                }
+                .shell {
+                    width: 100%;
+                }
+                .site-nav,
+                .steps,
+                .actions,
+                .sim-hero,
+                .case-entry-arrow {
+                    display: none !important;
+                }
+                .panel {
+                    border: 0;
+                    padding: 0;
+                }
+                .table-wrap {
+                    overflow: visible;
+                }
+                table {
+                    font-size: 9pt;
+                }
+                tr,
+                .score {
+                    break-inside: avoid;
+                }
+            }
+        
+.live-explain {margin-top:12px;font-size:.85rem;overflow-wrap:anywhere}
+.live-explain details {padding:8px 0} .live-explain summary {color:var(--blue)}
+.live-explain p {margin:6px 0} .live-explain .table-wrap {max-width:100%}
+.field .field-help {border:0;padding:0;font-size:.78rem;color:var(--muted)}
+.field-help summary {min-height:0;color:var(--blue);font-weight:500}
+.delta-up {color:var(--mint)} .delta-down {color:#a3382a}
+
+.ux-summary{padding:12px;background:white;border:1px solid var(--line);border-radius:10px;margin:12px 0}.ux-summary p{margin:4px 0;font-size:.88rem}.ux-score{padding:10px 0;border-top:1px solid var(--line)}.ux-score p{font-size:.85rem;margin:5px 0;color:var(--muted)}.ux-score summary{font-size:.8rem;color:var(--blue)}.ux-heading{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 8px}.field-help{border:0;padding:0}.field-help summary{font-size:.75rem;color:var(--blue);min-height:20px}.field-help p{font-size:.8rem}.ux-score .delta-up,.ux-score .delta-down{font-size:.8rem}.ux-summary strong{color:var(--ink)}.workspace-impact{position:static}.ux-score details{border:0;padding:0}.ux-score details p{margin:6px 0}.ux-score .live-title{font-size:.9rem}.ux-score .live-value{font-size:1.15rem}
+.model-guide>h3{margin-top:28px}.model-flow{display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap}.model-flow div{flex:1;min-width:100px;padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px}.model-flow small{display:block;color:var(--muted)}.model-guide .note p{margin:6px 0}.model-technical{padding:12px 0}.model-technical>summary{color:var(--blue)}.model-score summary{display:flex;justify-content:space-between;gap:12px}.model-score code{display:block;white-space:normal;overflow-wrap:anywhere;background:var(--soft);padding:10px;border-radius:8px;margin:8px 0}
+
+body{background:#f3f6f8;font-size:16px}.shell{width:min(100% - 40px,1200px)}.panel{box-shadow:0 3px 18px #102b4308}.casebook-intro h1,.sim-hero h1,:is(#advanced,#refs)>h2{font-family:inherit;font-weight:750;letter-spacing:-.04em}.casebook-intro h1{font-size:clamp(2rem,4.5vw,3.5rem);max-width:19ch}.guide-tip,.start-guide{background:#eaf3ff;border:1px solid #c7d9ed;border-radius:12px;padding:16px;color:#173c62}.start-guide{margin:0 0 24px}.start-guide>div{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 18px}.start-guide span{display:flex;align-items:center;gap:8px}.start-guide b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:white}.field label{font-size:.95rem;line-height:1.35}.field{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:white}.field :is(input,select){background-color:white;min-height:50px}.field-help summary{font-size:.85rem}.ux-score{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.ux-score p{font-size:.92rem}.ux-score .live-title{font-size:1rem}.ux-score summary{font-size:.88rem}.ux-summary{background:#eaf3ff}.preview-foot{font-size:1rem}.step{font-size:.9rem}.choice{min-height:86px}.plain-status{font-size:.76rem;font-weight:650;color:var(--muted);display:block}.model-guide .note{line-height:1.6}.model-technical summary{padding:8px 0}.table-wrap{max-width:100%}@media(max-width:690px){.shell{width:calc(100% - 24px)}.start-guide>div{flex-direction:column}.field{padding:10px}}
+
+/* Modern interface, progressive enhancement of native form controls */
+:root{--bg:#eef3f8;--line:#dce4ed;--blue:#205ca8;--navy:#142c48;--radius:20px;--selected:#edf5ff}
+body{background:radial-gradient(ellipse at 85% 0%,#dcebf8 0,transparent 45%),var(--bg);font-size:16px}.shell{width:min(calc(100% - 40px),1240px)}.top{padding-block:24px 18px}.site-nav{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;gap:5px;box-shadow:0 4px 16px #142c4808}.site-nav a{padding:8px 15px;border-radius:9px}.site-nav a[aria-current]{background:#eaf2fc}.nav-marker{display:none}.panel{border-radius:20px;box-shadow:0 12px 36px #142c480a}.btn{border-radius:11px;min-height:46px;padding-inline:18px}.btn.primary,.btn.dark{box-shadow:0 4px 10px #205ca826}.step{border-radius:12px}.case,.choice{border-radius:15px;transition:border-color .15s,box-shadow .15s,background .15s}.case:hover,.choice:hover{box-shadow:0 5px 18px #142c4810}.case.selected,.choice.selected{box-shadow:0 0 0 1px var(--blue)}.workspace-controls .two{gap:12px}.field{background:#f8fafc;border:1px solid #e2e9f1;padding:14px;border-radius:14px;gap:9px}.field label{font-weight:720;color:#233b55;font-size:.92rem}.field:focus-within{border-color:#a5c3e7;background:#f5f9ff}.field :is(input,select){border:1px solid #b9c9da;border-radius:10px;background:#fff;min-height:52px;font-size:1rem}.number-shell{position:relative;display:flex;align-items:center}.number-shell .unit{position:absolute;left:12px;font-size:.85rem;font-weight:750;color:#536b84;pointer-events:none}.number-shell.has-prefix input{padding-left:36px}.number-shell.has-suffix input{padding-right:76px}.number-shell.has-suffix .unit{left:auto;right:12px}.field-help summary{color:#45617e;font-weight:600}.custom-select{position:relative;min-width:0}.select-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px 12px;border:1px solid #b9c9da;border-radius:11px;background:white;color:var(--ink);text-align:left;line-height:1.35}.select-trigger:hover,.select-trigger[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 3px #205ca814}.select-symbol{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#eaf2fc;color:#205ca8}.select-copy{flex:1;min-width:0;font-weight:650;font-size:.91rem;overflow-wrap:anywhere}.select-chevron{flex:none;color:#536b84}.select-trigger[aria-expanded=true] .select-chevron{transform:rotate(180deg)}.select-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:white;border:1px solid #b9c9da;border-radius:13px;padding:5px;box-shadow:0 14px 34px #142c4829;max-height:320px;overflow:auto}.select-option{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 9px;border:0;background:white;border-radius:8px;color:var(--ink);font-size:.9rem;line-height:1.35}.select-option:hover,.select-option:focus-visible{background:#f0f5fb}.select-option[aria-selected=true]{background:#eaf2fc;color:#174e91;font-weight:700}.select-option .option-check{margin-left:auto;flex:none;visibility:hidden}.select-option[aria-selected=true] .option-check{visibility:visible}.ux-score{border-radius:14px;padding:16px;box-shadow:0 3px 10px #142c4807}.ux-score .live-track{height:9px;border-radius:99px;overflow:hidden}.ux-score .live-value{font-size:1.25rem}.ux-summary,.start-guide{border-radius:15px}.preview-foot{border-radius:12px}.model-technical,.model-guide details{border-radius:10px}.custom-select:has(.select-trigger[aria-expanded=true]){z-index:31}@media(max-width:690px){.shell{width:calc(100% - 22px)}.site-nav a{font-size:.8rem;padding:7px 10px}.field{padding:12px}.select-trigger{min-height:58px}.panel{border-radius:15px}.select-menu{max-height:260px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media print{.select-menu{display:none!important}}
+
+
+/* Editorial academic interface: restrained surfaces, clear form hierarchy. */
+:root{--bg:#f6f5f1;--paper:#fff;--ink:#172b40;--muted:#526171;--line:#d4d9dc;--soft:#f4f6f7;--selected:#edf3f8;--radius:6px}
+body{background:var(--bg)}.shell{width:min(calc(100% - 40px),1160px)}
+.top{padding-block:20px 16px;border-bottom:1px solid var(--line)}
+.site-nav{background:transparent;border:0;border-radius:0;padding:0;gap:8px;box-shadow:none}.site-nav a{border-radius:0;padding:10px 12px;border-bottom:2px solid transparent}.site-nav a[aria-current]{background:transparent;border-bottom-color:var(--blue)}
+.casebook-intro h1,.sim-hero h1,:is(#advanced,#refs)>h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.025em}.casebook-intro h1{font-size:clamp(2rem,4vw,3.25rem)}
+.panel,.case,.choice,.step,.btn,.start-guide,.preview-foot,.model-technical,.model-guide details,.model-flow div,.ux-summary{border-radius:6px;box-shadow:none}.btn.primary,.btn.dark,.case:hover,.choice:hover,.case.selected,.choice.selected{box-shadow:none}.case.selected,.choice.selected{border-color:var(--blue);background:var(--selected)}
+.field{background:transparent;border:0;border-radius:0;padding:0;margin-bottom:20px;gap:7px}.field:focus-within{background:transparent}.field label{font-weight:650;font-size:.95rem}.field :is(input,select),.select-trigger{border:1px solid #aab6c1;border-radius:5px;min-height:46px;background:white}.select-trigger{padding:10px 12px}.select-symbol{display:none}.select-copy{font-weight:500;font-size:.95rem}.select-menu{border-radius:5px;padding:4px;box-shadow:0 5px 14px #172b401c}.select-option{border-radius:3px;padding:10px 12px}.select-option[aria-selected=true]{background:var(--selected);font-weight:600}.select-trigger:hover,.select-trigger[aria-expanded=true]{box-shadow:none}.field-help summary{font-weight:500}.workspace-controls .two{gap:20px}
+.ux-score{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0;margin:0;background:transparent}.ux-score .live-track{height:6px;border-radius:2px}.ux-score .live-value{font-size:1.15rem;font-variant-numeric:tabular-nums}.ux-summary,.start-guide,.guide-tip{background:#edf2f5;border:0;border-left:3px solid var(--blue);border-radius:0}.start-guide b{border-radius:3px}.model-flow div{background:transparent}.model-score code{border-radius:3px}.plain-status{font-weight:500}
+@media(max-width:690px){.shell{width:calc(100% - 24px)}.panel{border-radius:6px}.field{padding:0}.site-nav a{padding:8px 6px}.select-trigger{min-height:46px}}
+@media print{body{background:white}.panel{border:0}}
+
+
+.impact-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(540px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #cbd5df;padding:0;background:#fff;color:#102b43;overflow:hidden;box-shadow:-8px 0 32px #102b431a}.impact-drawer::backdrop{background:#102b434d}.impact-drawer[open]{display:flex;flex-direction:column}.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid #d9e0e6}.drawer-head h2{font-size:1.25rem;margin:0}.drawer-body{overflow:auto;overscroll-behavior:contain;padding:24px;flex:1;min-height:0}.drawer-body p{margin:0 0 14px}.drawer-body .table-wrap{overflow:auto}.drawer-close,.impact-more{font:inherit;cursor:pointer;background:#fff;color:#1859a0;border:1px solid #b8c8d7;border-radius:4px;padding:7px 12px}.impact-more{font-size:.82rem;text-align:left}.impact-more:hover,.drawer-close:hover{background:#eef3f7}.impact-more:focus-visible,.drawer-close:focus-visible{outline:2px solid #1859a0;outline-offset:2px}.ux-score{padding:10px 0}.ux-score .impact-more{margin-top:5px}.ux-score .live-title{align-items:center}.impact-links{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.drawer-body .drawer-score{font-size:2rem;font-weight:700;margin-bottom:12px}.drawer-body details{margin-top:16px}.drawer-body summary{cursor:pointer}.drawer-body .drawer-formula{overflow-wrap:anywhere;background:#f4f6f8;padding:12px;font-family:monospace;font-size:.85rem}body.impact-locked{overflow:hidden}@media(max-width:600px){.impact-drawer{inset:auto 0 0;width:100%;height:85dvh;max-height:85dvh;border-left:0;border-top:1px solid #cbd5df;border-radius:12px 12px 0 0}.drawer-body{padding:18px}.drawer-head{padding:15px 18px}}
+
+
+.impact-drawer{transform:translateX(100%);transition:transform 250ms cubic-bezier(.22,.61,.36,1)}
+.impact-drawer[open].drawer-visible{transform:translateX(0)}
+.impact-drawer::backdrop{opacity:0;transition:opacity 250ms ease}
+.impact-drawer.drawer-visible::backdrop{opacity:1}
+@media(max-width:600px){.impact-drawer{transform:translateY(100%)}.impact-drawer[open].drawer-visible{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.impact-drawer,.impact-drawer::backdrop{transition:none}}
+
+.ux-score .live-title{flex-wrap:wrap;gap:8px}.ux-score .live-value{overflow-wrap:anywhere}.ux-score p{font-size:.9rem;margin:8px 0}.ux-score{min-width:0}
+.measure-track{height:6px;background:#dce5eb;border-radius:3px;overflow:hidden;margin:9px 0 5px}.measure-fill{height:100%;width:var(--measure);background:var(--measure-color);border-radius:3px}.measure-checklist{list-style:none;padding:0;margin:8px 0;font-size:.8rem;color:var(--muted)}.measure-checklist li{margin:3px 0}.ux-score .live-value{font-weight:750;text-align:right}.ux-score .live-title>span{flex:1;min-width:130px}
+
+
+.steps ol{grid-template-columns:repeat(5,minmax(0,1fr))}#editCase{padding:14px}#editCase summary{margin-bottom:12px}#policyImpact{display:grid;gap:8px}@media(max-width:690px){.steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#stage1 .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-items:start}#stage1 .setup-grid .field{margin:0;min-width:0}#editCase{padding:12px 0}#editCase>summary{cursor:pointer;font-weight:650;padding:8px 0}#editCase .workspace-controls{margin-top:12px}#stage1 .guide-tip,#stage1 .workspace-intro,#stage1 #setupSummary,#stage2 .guide-tip,#stage2>p{max-width:none}#stage2 .two{align-items:start;grid-template-columns:1fr 1fr}#stage2 .reflection{padding:18px}#planSummary{margin:12px 0 0;padding:0;background:none;border:0;font-size:.88rem}#planSummary p,#policySummary p,#decisionTradeoffs p{margin:8px 0;max-width:none}#stage4 .workspace{grid-template-columns:1fr 1fr;gap:24px}#stage4 aside{background:var(--soft);border:1px solid var(--line);padding:16px;border-radius:6px;min-width:0}#policyFields .field{margin-bottom:12px}#policyImpact,#scoreCards,#liveScores2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:18px}#policyImpact:before{content:'Your decision impact';grid-column:1/-1;font-size:1.2rem;font-weight:700}#policyImpact .ux-score:last-child,#scoreCards .ux-score:last-child,#liveScores2 .ux-score:last-child{grid-column:1/-1} .ux-score{min-width:0;padding:12px 0!important}.ux-score .live-title{gap:10px;align-items:flex-start}.ux-score .live-value{white-space:normal;text-align:right;flex-shrink:0;max-width:45%}.ux-score .live-title>span{min-width:0}.ux-score p{max-width:none}.measure-checklist{display:flex;flex-wrap:wrap;gap:4px 18px}.measure-checklist li{flex:0 1 auto}#stage3 .result-context{grid-template-columns:1fr;gap:8px;background:var(--soft);padding:16px;border-radius:6px;margin:12px 0}#stage3 .result-context h3{margin-bottom:6px}#stage3 .result-context>div:nth-child(2)>h3{display:none}#stage3 .table-wrap table{table-layout:fixed;min-width:640px}#stage3 .table-wrap th:first-child{width:23%}#stage3 .table-wrap td,#stage3 .table-wrap th{vertical-align:top;overflow-wrap:anywhere;padding:12px}#stage3 .table-wrap small{display:block}#stage3 .table-wrap details{font-size:.82rem;margin-top:5px}#stage3 .table-wrap summary{cursor:pointer;color:var(--blue)}#stage3 .table-wrap details p{margin:6px 0}.chosen-plan{background:#edf3f8}#stage1 .actions,#stage2 .actions,#stage3 .actions,#stage4 .actions{position:sticky;bottom:0;background:#fff;padding:12px 0;margin-top:16px;border-top:1px solid var(--line);z-index:4;box-shadow:0 -5px 12px #fff9}#stage1 .field-help,#stage4 .field-help{margin:0} @media(max-width:760px){#stage1 .setup-grid,#stage2 .two,#stage4 .workspace,#policyImpact,#scoreCards,#liveScores2{grid-template-columns:1fr}#stage1 .actions,#stage2 .actions,#stage3 .actions,#stage4 .actions{position:static}#stage3 .table-wrap{overflow-x:auto}#stage3 .table-wrap table{min-width:620px}}@media print{#stage3 .table-wrap table{min-width:0}#stage3 .actions{display:none!important}}
+
+#stage1 .actions,#stage2 .actions,#stage3 .actions,#stage4 .actions{position:static;box-shadow:none;z-index:auto}.choice-feedback{display:none}@media(max-width:760px){.choice-feedback{display:block;font-size:.84rem;line-height:1.45;background:var(--soft);border-left:2px solid var(--blue);padding:8px 10px;margin:8px 0 14px}.choice-feedback p{margin:0}#policyImpact .ux-score{padding:8px 0!important}#policyImpact{gap:0}#stage4 .workspace{gap:12px}#stage4 aside{padding:12px}.mobile-impact-toggle{display:block}}@media(min-width:761px){.mobile-impact-toggle{display:none}}
+.summary-stats,.setup-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.setup-facts{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.summary-stats>div,.setup-facts>span{display:flex;flex-direction:column;gap:2px;min-width:0}.summary-stats small,.setup-facts small,.summary-muted{color:var(--muted);font-size:.82rem}.summary-stats strong,.setup-facts strong{font-size:1.15rem;line-height:1.25}.summary-stats span{font-size:.8rem;color:var(--muted)}.plain-summary{margin-top:12px}.plain-summary section{padding:10px 0;border-top:1px solid var(--line)}.plain-summary h4{font-size:.9rem;margin:0 0 4px}.plain-summary p{font-size:.9rem;margin:0 0 5px;line-height:1.45}.allocation-list>div{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;padding:3px 0}.allocation-list{margin-bottom:6px}#resultFunding .summary-stats{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){#resultFunding .summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-facts{grid-template-columns:1fr}.setup-facts>span{flex-direction:row;justify-content:space-between;align-items:center}}</style><style>
+#stage3 .stakeholder-disclosure{margin:14px 0 22px;border:1px solid var(--line);border-radius:6px;background:var(--soft);overflow:hidden}
+.stakeholder-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;cursor:pointer;list-style:none}
+.stakeholder-disclosure>summary::-webkit-details-marker{display:none}
+.stakeholder-disclosure>summary small{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
+.stakeholder-chevron{width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .22s;flex-shrink:0;margin-right:4px}
+.stakeholder-disclosure[open] .stakeholder-chevron{transform:rotate(225deg)}
+.stakeholder-body{padding:0 16px 16px;display:flow-root}
+.impact-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 12px}.impact-heading h3{margin:0}
+@media(prefers-reduced-motion:reduce){.stakeholder-chevron{transition:none}}
+@media print{.stakeholder-disclosure>summary{display:none}.stakeholder-disclosure .stakeholder-body{display:block!important}}
+
+#refs .audit-table-wrap{overflow-x:auto;margin:.75rem 0 1.25rem}
+#refs .audit-table{width:100%;border-collapse:collapse;font-size:.94rem}
+#refs .audit-table th,#refs .audit-table td{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid currentColor}
+#refs .audit-table caption{text-align:left;font-weight:700;margin-bottom:.4rem}
+#refs .audit-status{font-weight:700}
+
+:is(#stage2,#stage4) .plan-glance{margin:10px 0 16px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;background:var(--soft)}
+:is(#stage2,#stage4) .plan-glance-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+:is(#stage2,#stage4) .plan-glance h3{margin:0;font-size:1.08rem}
+:is(#stage2,#stage4) .plan-glance-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:9px}
+:is(#stage2,#stage4) .plan-glance-stats>div{min-width:0}
+:is(#stage2,#stage4) .plan-glance-stats strong,:is(#stage2,#stage4) .plan-glance-stats small{display:block}
+:is(#stage2,#stage4) .plan-glance-stats small{font-size:.76rem;line-height:1.25;color:var(--muted)}
+:is(#stage2,#stage4) .plan-glance-stats strong{font-size:1.1rem;line-height:1.25}
+:is(#stage2,#stage4) .plan-live-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
+:is(#stage2,#stage4) .plan-live-layout>div,:is(#stage2,#stage4) .plan-full-impact{min-width:0}
+:is(#stage2,#stage4) .plan-full-impact{margin:0;scroll-margin-top:12px}
+:is(#stage2,#stage4) .plan-full-impact .live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:8px}
+:is(#stage2,#stage4) .plan-meaning{margin-top:12px}
+:is(#stage2,#stage4) .plan-jump{border:0;background:none;color:inherit;text-decoration:underline;padding:4px 0;font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
+:is(#stage2,#stage4) .plan-jump:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:760px){:is(#stage2,#stage4) .plan-live-layout{grid-template-columns:minmax(0,1fr);gap:14px}:is(#stage2,#stage4) .plan-glance{padding:10px 12px}:is(#stage2,#stage4) .plan-full-impact .live-grid{gap:0 10px}}
+@media(max-width:390px){:is(#stage2,#stage4) .plan-glance-stats{gap:7px}:is(#stage2,#stage4) .plan-glance-stats strong{font-size:1rem}}
+
+#stage4 #policyImpact::before{content:none}
+#stage4 .plan-glance-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){#stage4 .plan-glance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body>
+<main class="shell">
+<header class="top">
+<div class="brand">EthosCycle<small>IS 201 · Ethics simulator</small></div>
+</header>
+<nav aria-label="Main navigation" class="site-nav">
+<a href="#home">Home<span aria-hidden="true" class="nav-marker"></span></a>
+<a href="#sim">Simulator<span aria-hidden="true" class="nav-marker"></span></a>
+<a href="#model">How the model works<span aria-hidden="true" class="nav-marker"></span></a>
+<a href="#refs">References, AI use &amp; contributions<span aria-hidden="true" class="nav-marker"></span></a>
+</nav>
+<section id="home">
+<div class="casebook-intro">
+<h1 tabindex="-1">Should the university repair or replace its computers?</h1>
+<div>
+<p>This decision affects student access to reliable computers, the privacy of personal information and the amount of electronic waste.</p>
+<p class="project-meta">Integrity Signalers · IS 201 · Scenario 08</p>
+</div>
+</div>
+<section class="panel" style="margin-bottom:24px"><h2>Project presentation</h2><div id="videoPlaceholder" style="aspect-ratio:16/9;display:grid;place-items:center;background:var(--soft);border-radius:12px;text-align:center">Pending group action: embed the 10–12 minute YouTube presentation.</div><!-- Replace this placeholder with the YouTube embed iframe. --></section><div class="start-guide"><h2>Try it in three easy steps</h2><div><span><b>1</b> Pick a situation</span><span><b>2</b> Answer simple questions</span><span><b>3</b> Compare the effects</span></div><a class="btn primary" href="#sim">Start simulator</a></div>
+<div class="project-info">
+<div>
+<h2>Stakeholders</h2>
+<p>
+                            Students, staff, underserved units, IT administrators, data subjects and recycling
+                            workers.
+                        </p>
+</div>
+<div>
+<h2>Group members</h2>
+<ul>
+<li>Cruz, Russel Christian L.</li>
+<li>Estrella, Joana Marie L.</li>
+<li>Hernandez, Kristel DC.</li>
+<li>Sevillo, Edison D.</li>
+<li>Valdez, Lea C.</li>
+</ul>
+</div>
+</div>
+<ul hidden="" id="homeCases"></ul></section>
+<section class="sim-hero hidden" id="simHero">
+<h1>University IT simulator</h1>
+<p>
+                    Choose a case, test a device lifecycle strategy, and weigh its effects on security, access,
+                    resource access and sustainability.
+                </p>
+</section>
+<nav aria-label="Simulation stages" class="steps hidden" id="simSteps">
+<ol>
+<li>
+<button aria-controls="stage0" class="step" data-stage="0" type="button">
+<span aria-hidden="true">01</span>Choose a situation
+                        </button>
+</li>
+<li>
+<button aria-controls="stage1" class="step" data-stage="1" type="button">
+<span aria-hidden="true">02</span>Set up your situation
+                        </button>
+</li>
+<li>
+<button aria-controls="stage2" class="step" data-stage="2" type="button">
+<span aria-hidden="true">03</span>Choose an option
+                        </button>
+</li>
+<li><button aria-controls="stage4" class="step" data-stage="4" type="button"><span>04</span>Make policy choices</button></li><li>
+<button aria-controls="stage3" class="step" data-stage="3" type="button">05 Compare results</button>
+</li>
+</ol>
+</nav><p class="mini" hidden="" id="caseContext"></p>
+<section class="panel hidden" id="stage0">
+<h2>Choose a university IT case</h2>
+<p class="muted">
+                    Select a situation. Each case has different constraints, but there is no universally correct
+                    choice.
+                </p>
+<div class="grid" id="caseCards"></div>
+<div class="actions"><button class="btn primary" onclick="next(1)">Start case →</button></div>
+</section>
+<section class="panel hidden" id="stage1">
+<h2>Review the setup</h2><p class="guide-tip">The situation is ready to use. Edit the example values only if you want to explore a different setup.</p>
+<p class="muted workspace-intro" id="caseBrief"></p><p class="note" id="setupSummary"></p>
+<div class="workspace" style="display:block">
+<details id="editCase"><summary>Edit case details</summary><div class="workspace-controls">
+<div class="setup-grid"><div class="field">
+<label for="repair">How many computers can IT repair?</label><input aria-describedby="repair-error" id="repair" max="500" min="0" required="" step="1" type="number"/><span class="field-error" hidden="" id="repair-error"></span>
+</div><div class="field">
+<label for="replacement">How many replacement computers are available?</label><input aria-describedby="replacement-error" id="replacement" max="500" min="0" required="" step="1" type="number"/><span class="field-error" hidden="" id="replacement-error"></span>
+</div><div class="field">
+<label for="count">How many computers?</label><input aria-describedby="count-error" id="count" max="500" min="1" required="" step="1" type="number"/><span class="field-error" hidden="" id="count-error"></span>
+</div><div class="field"><label for="repairHours">Repair downtime per device (hypothetical hours)</label><input id="repairHours" max="40" min="0" required="" step="1" type="number" value="4"/><span class="field-error" hidden="" id="repairHours-error"></span></div><div class="field"><label for="replaceHours">Replacement downtime per device (hypothetical hours)</label><input id="replaceHours" max="40" min="0" required="" step="1" type="number" value="2"/><span class="field-error" hidden="" id="replaceHours-error"></span></div><div class="field">
+<label for="support">Are the computers still eligible for security updates?</label><select id="support"><option value="supported">Actively supported</option><option value="ending">Support ending soon</option><option value="expired">No security updates</option></select>
+</div><div class="field">
+<label for="sensitivity">What kind of information is stored?</label><select id="sensitivity"><option value="low">Low sensitivity</option><option value="medium">Institutional records</option><option value="high">Confidential personal data</option></select>
+</div></div>
+</div></details>
+<aside aria-label="Live consequence dashboard" class="workspace-impact" hidden="">
+<div class="hybrid-preview">
+<div class="preview-head">
+<div>
+<h3>Your Decision Impact</h3>
+<p class="muted mini">Illustrative scenario measurements, not empirical predictions or an overall ethical score.</p>
+</div>
+<span class="tag" id="livePolicyLabel">Repair &amp; maintain</span>
+</div>
+<div class="live-grid" id="liveScores1"></div>
+<div aria-atomic="true" class="preview-foot" id="liveCost1" role="status"></div><div class="live-explain" id="explain1"></div>
+</div>
+</aside>
+</div>
+<div class="actions workspace-actions">
+<button class="btn" onclick="next(0)">← Back</button><button class="btn primary" onclick="next(2)">Continue to choose a plan →</button>
+</div>
+</section>
+<section class="panel hidden" id="stage2">
+<h2>Choose a plan</h2>
+<p class="guide-tip">Select a plan to see its impact update below.</p>
+<div class="plan-glance" aria-labelledby="planGlanceTitle">
+<div class="plan-glance-head">
+<h3 id="planGlanceTitle">Your Decision Impact</h3>
+<button type="button" class="plan-jump" onclick="document.getElementById('planFullImpact').focus({preventScroll:true});document.getElementById('planFullImpact').scrollIntoView({block:'start'})">See all 7 indicators ↓</button>
+</div>
+<div class="plan-glance-stats" role="status" aria-atomic="true" id="planGlanceStats"></div>
+</div>
+<div class="plan-live-layout">
+<div>
+<button class="choice selected" data-policy="repair" onclick="choose('repair')">
+<span aria-hidden="true" class="tick"></span><span><strong>Repair &amp; maintain</strong><small>Fix existing devices and extend their service life.</small></span></button><button class="choice" data-policy="replace" onclick="choose('replace')">
+<span aria-hidden="true" class="tick"></span><span><strong>Replace devices</strong><small>Purchase new devices and retire the current units responsibly.</small></span></button><button class="choice" data-policy="extend" onclick="choose('extend')">
+<span aria-hidden="true" class="tick"></span><span><strong>Phased transition</strong><small>Replace about half the devices now; maintain the rest temporarily.</small></span>
+</button>
+
+<div class="reflection plan-meaning">
+<h3>What this option means</h3>
+<p class="muted" id="choiceDescription"></p>
+<div class="note" id="planSummary"></div>
+</div>
+</div>
+<aside class="hybrid-preview plan-full-impact" id="planFullImpact" tabindex="-1" aria-labelledby="planFullTitle">
+<div class="preview-head">
+<div><h3 id="planFullTitle">All 7 impact indicators</h3>
+<p class="muted mini">Illustrative scenario measurements, not empirical predictions or an overall ethical score.</p></div>
+<span class="tag" id="livePolicyLabel2">Repair &amp; maintain</span>
+</div>
+<div class="live-grid" id="liveScores2"></div>
+<div class="preview-foot" id="liveCost2"></div>
+<div class="live-explain" id="explain2"></div>
+</aside>
+</div>
+<div class="actions">
+<button class="btn" onclick="next(1)">← Back</button><button class="btn primary" onclick="next(4)">Continue to policy choices →</button>
+</div>
+</section>
+<section class="panel hidden" id="stage4">
+<h2>Make policy choices</h2>
+<p class="guide-tip">Change a policy to see how it affects the plan.</p>
+<div class="plan-glance" aria-labelledby="policyGlanceTitle">
+<div class="plan-glance-head">
+<h3 id="policyGlanceTitle">Your Decision Impact</h3>
+<button type="button" class="plan-jump" onclick="document.getElementById('policyFullImpact').focus({preventScroll:true});document.getElementById('policyFullImpact').scrollIntoView({block:'start'})">See all 7 indicators ↓</button>
+</div>
+<div class="plan-glance-stats" role="status" aria-atomic="true" id="policyGlanceStats"></div>
+</div>
+<div class="plan-live-layout">
+<div>
+<div id="policyFields"><div class="field">
+<label for="sanitize">How will you sanitize storage on retired devices?</label><select id="sanitize"><option value="verified">Suitable method, verified and validated</option><option value="basic">File deletion only; adequacy not demonstrated</option><option value="none">No formal procedure</option></select>
+</div><div class="field">
+<label for="priority">Who should get help first?</label><select id="priority"><option value="need">Give priority to people who need computers most</option><option value="equal">Equal distribution across units</option><option value="first">First-requested, first-served</option></select>
+</div><div class="field">
+<label for="governance">Who helps make the decision?</label><select id="governance"><option value="committee">Committee review</option><option value="transparent">Ask affected users and review openly</option><option value="it">IT staff decide alone</option></select>
+</div><div class="field">
+<label for="disposal">What happens to old computers?</label><select id="disposal"><option value="recycle">Certified recycling</option><option value="reuse">Fix and give to another user</option><option value="storage">Store without a disposal plan</option></select>
+</div></div>
+<div class="reflection plan-meaning">
+<h3>What this means</h3><div id="policySummary"></div>
+</div>
+</div>
+<aside class="hybrid-preview plan-full-impact" id="policyFullImpact" tabindex="-1" aria-labelledby="policyFullTitle">
+<div class="preview-head"><div><h3 id="policyFullTitle">All 7 impact indicators</h3>
+<p class="muted mini">Illustrative scenario measurements, not empirical predictions or an overall ethical score.</p></div></div>
+<div class="impact-grid live-grid" id="policyImpact"></div>
+</aside>
+</div>
+<div class="actions"><button class="btn" onclick="next(2)">← Back</button><button class="btn primary" onclick="next(3)">Compare results →</button></div>
+</section><section class="panel hidden" id="stage3">
+<div style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        gap: 12px;
+                        flex-wrap: wrap;
+                    ">
+<div>
+<h2>What your choice means for people</h2>
+<p class="muted" id="resultSubtitle"></p>
+</div>
+</div>
+<div class="note" id="resultFunding"></div>
+<details class="result-context stakeholder-disclosure" id="stakeholderDisclosure">
+<summary><span><strong>Who is affected?</strong><small>Explore the benefits, risks and ethical trade-offs.</small></span><span class="stakeholder-chevron" aria-hidden="true"></span></summary>
+<div class="stakeholder-body"><div id="decisionTradeoffs"></div><div id="stakeholders"></div></div>
+</details>
+<div class="impact-heading"><h3>Your Decision Impact</h3><div id="ethicalText"></div></div>
+<div class="grid" id="scoreCards"></div>
+<section class="document-section">
+<h3>Compare your options</h3>
+<div aria-label="Compare policy outcomes" class="table-wrap" role="region" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Plan</th>
+<th scope="col">Resource utilization</th>
+<th scope="col">Devices eligible for security updates</th>
+<th scope="col">Availability (40 hours)</th>
+<th scope="col">Old devices</th>
+<th scope="col">Privacy</th>
+<th scope="col">Fairness and access</th>
+<th scope="col">Governance safeguards</th>
+</tr>
+</thead>
+<tbody id="resultComparison"></tbody>
+</table>
+</div>
+<p class="mini muted">Illustrative scenario measurements, not empirical predictions or an overall ethical score.</p>
+</section>
+<div class="actions">
+<button class="btn" onclick="next(4)">← Revise decision</button><button class="btn" onclick="next(1)">Change constraints</button><button class="btn primary" onclick="restart()">Try another case ↻</button><button class="btn" onclick="window.print()">Print analysis</button><button class="btn" onclick="downloadJSON()">Export JSON ↓</button><button class="btn" onclick="downloadCSV()">Export CSV ↓</button>
+</div>
+</section>
+<section class="panel hidden" id="advanced"><h2>How the model works</h2><p class="note"> All case inputs, departmental demands and downtime are fictional teaching assumptions, not institutional measurements. No weighted ethical score is used.</p><p>Choose a plan, complete work within available capacity, then see how the policy choices affect people. The three fictional units are the computer lab, administrative office and underserved unit. The assumed request queue follows that order. The 40-hour period and 4/2-hour downtime defaults are hypothetical. Deferred devices are assumed to keep operating.</p><div id="rules"></div><h3>Live calculation details</h3><div id="calculationBreakdown"></div><h3>Four decision interactions</h3><div id="workedExamples"></div><h3>Limitations</h3><p>One fleet, uniform support; no actual failure rates, emissions, breach probabilities, procurement lead times or legal compliance estimates. Repair does not restore expired software support. Completed work is assumed successful; deferred devices remain in their initial condition. No environmental footprint prediction. Allocation is a simplified distribution of restored service slots, not actual university policy. Governance choices describe assumed procedures, not observed conduct. Review accessibility, staffing, data subjects and recycling worker impacts separately.</p></section>
+<section class="panel hidden" id="refs">
+<h2>References, AI Use &amp; Contributions</h2>
+<p class="note">The references justify principles and a fairness formula. They do not establish the fictional inputs or predict real-world outcomes.</p>
+<div id="sources"></div>
+<h3>Assignment brief</h3>
+<p><a href="https://myportal.upou.edu.ph/mod/url/view.php?id=361826" target="_blank" rel="noopener">IS 201 Final Project Instructions (MyPortal)</a>, Step 3. This is the grading brief, not evidence for the simulator’s formulas or scenario values.</p>
+<h3>AI use and verification</h3>
+<p>ChatGPT and Codex assisted with research, coding, debugging and documentation. The simulator uses fixed JavaScript rules, not AI-generated ethical judgments.</p>
+<p><strong>Reference review complete (AI-assisted).</strong> The cited publications were checked against the rules they support; the fairness formula was compared with the original report and the links and citations were reviewed against the course brief.</p>
+<h3>Contributions</h3>
+<div class="audit-table-wrap"><table class="audit-table">
+<caption>EthosCycle team roles and responsibilities</caption>
+<thead><tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Area of contribution</th></tr></thead>
+<tbody>
+<tr><th scope="row">Russel Christian L. Cruz</th><td>Main Programmer</td><td>Simulator implementation, including model logic, user interface and interactive results.</td></tr>
+<tr><th scope="row">Joana Marie L. Estrella</th><td>Program Quality Assurance Specialist</td><td>Functional and technical quality assurance for the simulator and website.</td></tr>
+<tr><th scope="row">Kristel DC. Hernandez</th><td>Video and Script Quality Assurance Specialist; Requirements Reviewer</td><td>Video and script quality assurance, and review of the project against the course requirements.</td></tr>
+<tr><th scope="row">Edison D. Sevillo</th><td>Project Manager; Video Editor</td><td>Project coordination and editing the group’s presentation video.</td></tr>
+<tr><th scope="row">Lea C. Valdez</th><td>Concept Quality Assurance Specialist</td><td>Quality assurance for the ethical analysis, model rules, content and relationships between concepts.</td></tr>
+</tbody></table></div>
+</section>
+<footer class="footer">EthosCycle · IS 201 · Fictional educational scenarios · </footer>
+</main>
+<dialog aria-labelledby="drawerTitle" class="impact-drawer" id="impactDrawer"><div class="drawer-head"><h2 id="drawerTitle">Impact details</h2><button aria-label="Close details" autofocus="" class="drawer-close" type="button">Close</button></div><div class="drawer-body" id="drawerBody"></div></dialog>
+<script>            const cases = [
+                {
+                    name: "Aging computer laboratory",
+                    desc: "Security updates are ending soon, and the available replacements limit how many computers can be replaced.",
+                    brief:
+                        "A public university computer laboratory serves students daily. Some machines are old, and the department must balance teaching continuity with limited resources.",
+                    age: 7,
+                    repair: 14,
+                    replacement: 7,
+                    count: 20,
+                    support: "ending",
+                    sensitivity: "low",
+                    sanitize: "verified",
+                    priority: "need",
+                },
+                {
+                    name: "Office handling confidential records",
+                    desc: "The university must protect sensitive information while dealing with unsupported computers.",
+                    brief:
+                        "An administrative office uses computers containing confidential student and employee records. Several devices are no longer receiving operating system security updates.",
+                    age: 8,
+                    repair: 8,
+                    replacement: 5,
+                    count: 12,
+                    support: "expired",
+                    sensitivity: "high",
+                    sanitize: "basic",
+                    priority: "equal",
+                },
+                {
+                    name: "Underserved campus unit",
+                    desc: "A campus unit has limited access to reliable computers, and the university needs to decide who gets help first.",
+                    brief:
+                        "A remote campus unit has limited computer access. IT must decide how to distribute scarce resources fairly while keeping existing systems usable.",
+                    age: 5,
+                    repair: 10,
+                    replacement: 4,
+                    count: 15,
+                    support: "supported",
+                    sensitivity: "medium",
+                    sanitize: "verified",
+                    priority: "need",
+                },
+            ];
+            let caseIndex = 0,
+                policy = "repair",
+                stage = 0;
+            const $ = (id) => document.getElementById(id);
+            
+            
+            const policies = {
+                repair: "Repair & maintain",
+                replace: "Replace devices",
+                extend: "Phased transition",
+            };
+            function inputs() {
+                let x = {};
+                numericIds.forEach((k) => (x[k] = Number($(k).value)));
+                ["support", "sensitivity", "sanitize", "priority"].forEach((k) => (x[k] = $(k).value));
+                x.governance = $("governance").value;
+                x.disposal = $("disposal").value;
+                return x;
+            }
+
+const numericIds=['repair','replacement','count','repairHours','replaceHours']; const caseIds=[...numericIds,'support','sensitivity','sanitize','priority']; const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)'); const navigationEasing='ease'; let panelAnimation,markerAnimation; const pages={home:'home',sim:'simHero',model:'advanced',refs:'refs'}; const choices={repair:'Repair existing devices; expired support remains expired.',replace:'Replace as many planned devices as available replacements allow.',extend:'Plan replacement for half (rounded up), then repair the remainder; each resource has its own limit.'};
+            function renderCases() {
+                $("homeCases").innerHTML = cases
+                    .map(
+                        (item, index) => `
+                    <li>
+                        <button class="case-entry" type="button" data-case="${index}">
+                            <span>
+                                <strong>${item.name}</strong>
+                                <span class="case-entry-description">${item.desc}</span>
+                            </span>
+                            <span class="case-entry-settings">${item.count} devices · ${item.repair} repair slots · ${item.replacement} replacements</span>
+                            <span class="case-entry-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </li>`
+                    )
+                    .join("");
+                for (const button of $("homeCases").querySelectorAll("button")) {
+                    button.addEventListener("click", () => {
+                        selectCase(Number(button.dataset.case));
+                        stage = 1;
+                        location.hash = "sim";
+                    });
+                }
+
+                $("caseCards").innerHTML = cases
+                    .map(
+                        (item, index) => `
+    <button type="button" class="case" data-case="${index}">
+      <span class="case-mark" aria-hidden="true"></span>
+      <strong>${item.name}</strong>
+      <span class="case-copy">${item.desc}</span>
+    </button>`
+                    )
+                    .join("");
+                for (const button of $("caseCards").querySelectorAll("button")) {
+                    button.addEventListener("click", () => selectCase(Number(button.dataset.case)));
+                }
+            }
+
+            function renderSelection(selector, key, value) {
+                for (const button of document.querySelectorAll(selector)) {
+                    const selected = button.dataset[key] === String(value);
+                    button.classList.toggle("selected", selected);
+                    button.setAttribute("aria-pressed", selected);
+                }
+            }
+
+            function selectCase(index, reset = false) {
+                if (caseIndex === index && !reset) return;
+                
+                
+                const item = cases[index];
+                caseIndex = index;
+                policy = "repair";
+                for (const id of caseIds) $(id).value = item[id] ?? ({repairHours:4,replaceHours:2}[id]);
+                $("governance").value = "committee";
+                $("disposal").value = "recycle";
+                $("caseBrief").textContent = item.brief;
+                for (const id of numericIds) showFieldError($(id), false);
+                renderSelection(".case", "case", caseIndex);
+                renderChoice();
+            }
+
+            function showFieldError(field, show) {
+                const error = $(field.id + "-error");
+                error.textContent = show ? field.validationMessage : "";
+                error.hidden = !show;
+                if (show) field.setAttribute("aria-invalid", "true");
+                else field.removeAttribute("aria-invalid");
+            }
+
+            function invalidInput() {
+                return numericIds.map($).find((field) => !field.validity.valid);
+            }
+
+            function validate() {
+                for (const id of numericIds) showFieldError($(id), !$(id).validity.valid);
+                const field = invalidInput();
+                if (field) field.focus();
+                return !field;
+            }
+
+            function focusHeading(container, preventScroll = false) {
+                const heading = container.querySelector("h1, h2");
+                heading.tabIndex = -1;
+                heading.focus({ preventScroll });
+            }
+
+            function animatePanel(panel, direction = 0) {
+                panelAnimation?.cancel();
+                if (reduceMotion.matches || !panel.animate) return;
+                const offset = direction ? `translateX(${direction * 10}px)` : "translateY(8px)";
+                panelAnimation = panel.animate(
+                    [
+                        { opacity: 0.72, transform: offset },
+                        { opacity: 1, transform: "none" },
+                    ],
+                    { duration: 280, easing: navigationEasing }
+                );
+            }
+
+            function animateMarker(marker, previousBounds) {
+                markerAnimation?.cancel();
+                if (!previousBounds || reduceMotion.matches || !marker.animate) return;
+                const bounds = marker.getBoundingClientRect();
+                const sameRow = Math.abs(previousBounds.top - bounds.top) < 2;
+                const start =
+                    sameRow && bounds.width
+                        ? {
+                              transform: `translateX(${previousBounds.left - bounds.left}px) scaleX(${
+                                  previousBounds.width / bounds.width
+                              })`,
+                          }
+                        : { opacity: 0, transform: "scaleX(0.65)" };
+                markerAnimation = marker.animate([start, { opacity: 1, transform: "none" }], {
+                    duration: 260,
+                    easing: navigationEasing,
+                });
+            }
+
+            function renderStage() {
+                const simulationOpen = location.hash === "#sim"; $("caseContext").hidden=!simulationOpen||stage===0;
+                $("simHero").classList.toggle("hidden", !simulationOpen || stage !== 0);
+                $("simSteps").classList.toggle("hidden", !simulationOpen);
+                for (const step of document.querySelectorAll(".step")) {
+                    const index = Number(step.dataset.stage);
+                    $("stage" + index).classList.toggle("hidden", !simulationOpen || index !== stage);
+                    step.classList.toggle("complete", [0,1,2,4,3].indexOf(index) < [0,1,2,4,3].indexOf(stage));
+                    if (index === stage) step.setAttribute("aria-current", "step");
+                    else step.removeAttribute("aria-current");
+                }
+            }
+
+            function next(index) {
+                const previous = stage;
+                if (index >= 2 && invalidInput()) {
+                    $("editCase").open=true;
+                    stage = 1;
+                    renderStage();
+                    validate();
+                    if (stage !== previous) animatePanel($("stage1"), Math.sign(stage - previous));
+                    return;
+                }
+                stage = index;
+                renderStage();
+                if (stage === 3) renderResults();
+                updateHybrid();
+                const panel = $("stage" + index);
+                focusHeading(panel, true);
+                $("simSteps").scrollIntoView({ block: "start" });
+                if (index !== previous) animatePanel(panel, Math.sign(index - previous));
+            }
+
+            function choose(value) {
+                policy = value;
+                renderChoice();
+            }
+
+            function renderChoice() {
+                renderSelection(".choice", "policy", policy);
+                $("choiceDescription").textContent = choices[policy];
+                updateHybrid();
+            }
+
+            function restart() {
+                selectCase(0, true);
+                next(0);
+            }
+
+            function ensureExportInputs() {
+                if (!invalidInput()) return true;
+                stage = 1;
+                location.hash = "sim";
+                return false;
+            }
+
+const refs=[
+ ['R1','Souppaya & Scarfone (2022), NIST SP 800-40 Rev. 4, §§3.3 and 3.5.4','https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-40r4.pdf#page=18','Supports patching as preventive maintenance and planning for unpatchable assets. Does not establish actual patch installation, breach probability or downtime.'],
+ ['R2','Chandramouli & Hibbard (2025), NIST SP 800-88 Rev. 2, §§4.5.1–4.5.2','https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf#page=33','Supports verifying that sanitization completed and validating effectiveness for the media and data sensitivity. Holding unverified devices is the simulator’s conservative policy, not a compliance certification.'],
+ ['R3','Jain, Chiu & Hawe (1984), DEC TR-301','https://www.cs.wustl.edu/~jain/papers/ftp/fairness.pdf#page=8','Source for the fairness formula. Applying it to departmental demand-fulfillment ratios is our adaptation.'],
+ ['R4','ITU & UNITAR (2024), The Global E-waste Monitor','https://www.itu.int/pub/D-GEN-E_WASTE.01-2024','Provides e-waste and formal recovery context. A destination selected in the simulator is not a measured recycling rate, recovered material or environmental saving.'],
+ ['R5','NIST (2024), Cybersecurity Framework 2.0, GV.OC-02 and GV.RR-01','https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=21','Supports considering stakeholder needs and leadership accountability. Does not prescribe our safeguard count, allocation rule or consultation outcome.'],
+ ['R7','ACM Code of Ethics and Professional Conduct (2018), §§1.2, 1.4 and 1.6','https://acm.org/binaries/content/assets/about/acm-code-of-ethics-booklet.pdf#page=6','Ethical basis for avoiding harm, fair participation and respecting privacy. Not a source for numerical settings or weights.']
+];
+const pct=(n,d)=>d?`${(100*n/d).toFixed(1)}%`:'N/A';
+function evaluate(x,p){
+ const n=x.count, plannedReplace=p==='replace'?n:p==='extend'?Math.ceil(n/2):0, plannedRepair=n-plannedReplace;
+ const planned=n;
+ const replaced=Math.min(plannedReplace,x.replacement);
+ const repaired=Math.min(plannedRepair,x.repair);
+ const funded=replaced+repaired, deferred=n-funded;
+ const supported=x.support==='expired'?replaced:n, ending=x.support==='ending'?n-replaced:0;
+ const downtime=repaired*x.repairHours+replaced*x.replaceHours; // deferred devices assumed initially operational
+ const adequate=x.sanitize==='verified'; const unverified=adequate?0:replaced;
+ const release=x.disposal==='reuse'?unverified:0;
+ const reuse=x.disposal==='reuse'&&adequate?replaced:0, recycle=x.disposal==='recycle'&&adequate?replaced:0, held=replaced-reuse-recycle;
+ // Fictional three-unit demand, split evenly with remainder; consultation reveals the last unit's demand.
+ const demand=[Math.ceil(n/3),Math.floor((n+1)/3),Math.floor(n/3)]; const a=[0,0,0];
+ const known=demand.map((d,i)=>i===2&&x.governance!=='transparent'?0:d);
+ for(let k=0;k<funded;k++){let eligible=[0,1,2].filter(i=>a[i]<demand[i]); if(!eligible.length)break;
+ if(x.priority==='need')eligible.sort((i,j)=>(known[j]>0?1-a[j]/known[j]:-1)-(known[i]>0?1-a[i]/known[i]:-1)||i-j);
+ if(x.priority==='equal')eligible.sort((i,j)=>a[i]-a[j]||i-j); a[eligible[0]]++;}
+ const ratios=demand.map((d,i)=>d?a[i]/d:null).filter(v=>v!==null), sum=ratios.reduce((a,b)=>a+b,0), squares=ratios.reduce((a,b)=>a+b*b,0), j=squares?sum*sum/(ratios.length*squares):null;
+ const safeguards=['Documented rationale',...(x.governance==='it'?[]:['Committee review']),...(x.governance==='transparent'?['Affected-user consultation','Published allocation criteria','Feedback channel']:[])];
+ const metrics=[['Resource utilization',`${funded}/${n}`,`${repaired} of ${x.repair} repair slots used; ${replaced} of ${x.replacement} replacement devices used; ${deferred} waiting.`,`Repairs = min(${plannedRepair}, ${x.repair}); replacements = min(${plannedReplace}, ${x.replacement}); coverage = (${repaired} + ${replaced}) / ${n}. Fictional capacity constraints.`],['Cybersecurity',pct(supported,n),`${supported}/${n} eligible for updates now; ${ending} ending soon.`,`Supported = ${supported}; coverage = ${supported}/${n}. [R1]`],['Service continuity',pct(n*40-downtime,n*40),`${downtime} planned unavailable device-hours; ${deferred} deferred interventions; waiting devices are assumed to keep operating.`,`(1 − ${downtime}/(${n} × 40)) × 100. Hypothetical 40-hour period; deferred devices initially operational.`],['Sustainability',`${replaced} retired`,`${n-replaced} retained; ${reuse} designated reuse; ${recycle} designated recycling; ${held} held.`,`Retired = completed replacements; unsafe or unverified disposition held pending review. [R2,R4]`],['Privacy protection',replaced?`${unverified} unverified`:"No devices retired",`${!replaced?"No retirement-related data removal is required":release?`${release} proposed reuse transfers blocked and held because verified removal is missing`:unverified?`${unverified} retired devices lack verified data removal; ${held} held`:"Retirement data removal is assumed adequate"}. ${x.sensitivity} sensitivity; Repair-time access controls are not measured.`,`Unverified = ${replaced} × ${adequate?0:1}; proposed external reuse exposure = ${release}. [R2]`],['Allocation fairness',j===null?'N/A':j.toFixed(3),`Needs fulfilled ${pct(funded,n)}; underserved ${demand[2]?a[2]+"/"+demand[2]:"Not applicable"}; allocations: Lab ${a[0]}, Office ${a[1]}, Underserved unit ${a[2]}.`,j===null?"Fairness is undefined because no needs are met (zero denominator). [R3]":`J = (${sum.toFixed(4)})² / (${ratios.length} × ${squares.toFixed(4)}). [R3]`],['Governance and accountability',`${safeguards.length} safeguards`,safeguards.join('; ')+'.','Checklist count, not a governance quality score. Fictional policy definitions. [R5,R7]']];
+ return {p,planned,replaced,repaired,deferred,supported,ending,downtime,unverified,release,reuse,recycle,held,demand,a,j,safeguards,metrics};
+}
+function impactVisuals(r,x){
+ const n=x.count;
+ return [
+ [100*(r.repaired+r.replaced)/n,'Device needs addressed', '#4776a5'],
+ [100*r.supported/n,`${r.supported}/${n} eligible for updates now`,r.supported<n?'#b66b2c':r.ending?'#977012':'#16876e'],
+ [100*(n*40-r.downtime)/(n*40),'Estimated device-hour availability','#4776a5'],
+ [100*(n-r.replaced)/n,`${n-r.replaced}/${n} devices retained`,'#4776a5'],
+ [r.replaced?100*(r.replaced-r.unverified)/r.replaced:null,r.replaced?pct(r.replaced-r.unverified,r.replaced)+' retirement sanitization coverage':'Not applicable: no retired devices',r.unverified?'#b66b2c':'#16876e'],
+ [r.j===null?null:r.j*100,'Fairness index (0–1); not a justice score','#4776a5'],
+ [null,'Scenario safeguards, not a quality score','#4776a5']];
+}
+function cards(r){const names=["Resource utilization","Devices eligible for security updates","Estimated availability during the 40-hour period","What happens to old devices","Retired devices without verified data removal","Fair access to computers","Governance safeguards"];const visuals=impactVisuals(r,inputs());return r.metrics.map(([n,v,d],i)=>{const [w,label,color]=visuals[i];return `<article class="ux-score"><div class="live-title"><span>${names[i]}<small class="plain-status">${label}</small></span><strong class="live-value">${v}</strong></div>${w===null?'':`<div class="measure-track" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0,Math.min(100,w)).toFixed(1)}"><div class="measure-fill" style="--measure:${Math.max(0,Math.min(100,w))}%;--measure-color:${color}"></div></div>`}${i===6?`<ul class="measure-checklist">${['Documented rationale','Committee review','Affected-user consultation','Published allocation criteria','Feedback channel'].map(t=>`<li>${r.safeguards.includes(t)?'✓':'○'} ${t} — ${r.safeguards.includes(t)?'present':'not specified'}</li>`).join('')}</ul>`:''}<p>${d}</p><button type="button" class="impact-more" onclick="openImpact(${i})">Why this result?</button></article>`}).join('')}
+function refreshImpact(container,r){if(!r){container.innerHTML='';return;}const old=[...container.querySelectorAll('.measure-fill')].map(e=>e.getBoundingClientRect().width);container.innerHTML=cards(r);if(!reduceMotion.matches)container.querySelectorAll('.measure-fill').forEach((e,i)=>{const target=e.getBoundingClientRect().width;if(e.animate)e.animate([{width:(old[i]??0)+'px'},{width:target+'px'}],{duration:280,easing:'ease-out'});});}
+
+function breakdown(r){return r.metrics.map(([n,v,d,f])=>`<details><summary>${n}: ${v}</summary><p>${f}</p><p>${d}</p></details>`).join('')}
+function trade(r){return people(r)}
+function updateHybrid(){const valid=!invalidInput(); for(const i of [1,2]){const r=valid?evaluate(inputs(),policy):null; refreshImpact($('liveScores'+i),r); $('liveCost'+i).textContent=r?`${r.repaired+r.replaced} addressed · ${r.deferred} waiting`:'Enter valid inputs.'; $(i===1?'livePolicyLabel':'livePolicyLabel2').textContent=policies[policy]; $('explain'+i).innerHTML=r?'<button class="btn" type="button" onclick="openImpact()">Calculations and trade-offs</button>':'';}}
+const impactDrawer=$('impactDrawer');
+let impactReturnFocus=null;
+let drawerClosing=false, drawerTimer;
+function closeImpactDrawer(){
+ if(!impactDrawer.open||drawerClosing)return;
+ drawerClosing=true;
+ impactDrawer.classList.remove('drawer-visible');
+ const finish=()=>{clearTimeout(drawerTimer);impactDrawer.removeEventListener('transitionend',onEnd);if(impactDrawer.open)impactDrawer.close();drawerClosing=false;};
+ const onEnd=e=>{if(e.target===impactDrawer&&e.propertyName==='transform'&&!e.pseudoElement)finish();};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+ impactDrawer.addEventListener('transitionend',onEnd);
+ drawerTimer=setTimeout(finish,300);
+}
+impactDrawer.querySelector('.drawer-close').addEventListener('click',closeImpactDrawer);
+impactDrawer.addEventListener('cancel',e=>{e.preventDefault();closeImpactDrawer();});
+impactDrawer.addEventListener('click',e=>{if(e.target===impactDrawer){const b=impactDrawer.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeImpactDrawer();}});
+impactDrawer.addEventListener('close',()=>{document.body.classList.remove('impact-locked');if(impactReturnFocus?.isConnected)impactReturnFocus.focus({preventScroll:true});});
+function openImpact(index){if(invalidInput()||impactDrawer.open)return;const r=evaluate(inputs(),policy);impactReturnFocus=document.activeElement;const m=r.metrics[index];$('drawerTitle').textContent=m?m[0]:'Calculations and trade-offs';$('drawerBody').innerHTML=m?`<div class="drawer-score">${m[1]}</div><p>${m[2]}</p><h3>Calculation and basis</h3><p class="drawer-formula">${m[3]}</p>`:breakdown(r)+trade(r);impactDrawer.classList.remove('drawer-visible');impactDrawer.showModal();impactDrawer.getBoundingClientRect();impactDrawer.classList.add('drawer-visible');document.body.classList.add('impact-locked');$('drawerBody').scrollTop=0;}
+function renderResults(){const r=evaluate(inputs(),policy);$('resultSubtitle').textContent=cases[caseIndex].name+' · '+policies[policy];$('scoreCards').innerHTML=cards(r);$('decisionTradeoffs').innerHTML=trade(r);$('ethicalText').innerHTML=breakdown(r);$('stakeholders').textContent='Consider students, employees, underserved users, data subjects, IT staff and recycling workers.';renderComparison()}
+function renderComparison(){if(invalidInput())return;$('resultComparison').innerHTML=Object.keys(policies).map(p=>`<tr><th>${policies[p]}</th>${evaluate(inputs(),p).metrics.map(m=>`<td>${m[1]}<br><small>${m[2]}</small></td>`).join('')}</tr>`).join('')}
+            function renderPage(moveFocus) {
+                const hash = location.hash.slice(1);
+                const page = Object.hasOwn(pages, hash) ? hash : "home";
+                const current = document.querySelector('.site-nav [aria-current="page"]');
+                const active = document.querySelector(`.site-nav a[href="#${page}"]`);
+                const previousMarker = current?.querySelector(".nav-marker").getBoundingClientRect();
+                for (const [name, id] of Object.entries(pages)) {
+                    $(id).classList.toggle("hidden", name !== page);
+                }
+                for (const link of document.querySelectorAll(".site-nav a")) {
+                    if (link === active) link.setAttribute("aria-current", "page");
+                    else link.removeAttribute("aria-current");
+                }
+                renderStage();
+                if (page === "model") { if(!invalidInput()) $('calculationBreakdown').innerHTML=breakdown(evaluate(inputs(),policy)); }
+                if(page==='sim'&&stage===3&&!invalidInput()) renderResults();
+                if (!moveFocus) return;
+                window.scrollTo(0, 0);
+                const view = page === "sim" && stage > 0 ? $("stage" + stage) : $(pages[page]);
+                if (page !== "sim" || stage !== 1 || validate()) focusHeading(view, true);
+                if (current !== active) {
+                    animatePanel(view);
+                    animateMarker(active.querySelector(".nav-marker"), previousMarker);
+                }
+            }
+
+function saveFile(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadJSON(){if(ensureExportInputs())saveFile('ethoscycle.json',JSON.stringify({inputs:inputs(),results:Object.keys(policies).map(p=>evaluate(inputs(),p)),status:'Hypothetical; group review pending'},null,2),'application/json')}
+function downloadCSV(){if(ensureExportInputs())saveFile('ethoscycle.csv',[['Policy',...evaluate(inputs(),policy).metrics.map(m=>m[0])],...Object.keys(policies).map(p=>[policies[p],...evaluate(inputs(),p).metrics.map(m=>m[1])])].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')}
+$('sources').innerHTML=refs.map(([id,n,url,d])=>`<p><strong>${id} · <a href="${url}" target="_blank" rel="noopener">${n}</a></strong><br>${d}<br></p>`).join('');
+$('rules').innerHTML=[
+ ['Resources','Repairs = min(planned repairs, available repair slots). Replacements = min(planned replacements, available replacement devices). Work coverage = completed interventions ÷ fleet size.','Explicitly limiting resources lets the model show who waits. ACM §1.4 [R7] provides the ethical rationale for examining distribution, not the capacity formula.','The two capacities are independent, cannot substitute for each other, and are fictional. The phased plan targets half the fleet, rounded up. This is a teaching convention, not a recommended rollout.'],
+ ['Security','Update eligibility = eligible devices ÷ fleet size. Still-supported devices remain eligible; support ending soon is flagged separately.','NIST [R1] explains why continued access to patches matters and why unpatchable devices need a risk response.','Repair does not change eligibility. Replacements are assumed supported. The model does not check installed patches, alternative mitigations or actual compromise risk.'],
+ ['Continuity','Available device-hours = (40 × fleet size) − (completed repairs × repair downtime + completed replacements × replacement downtime).','Avoiding preventable service disruption protects users [R7 §1.2]; NIST [R1] treats patching and planned interruptions as operational concerns. Neither supplies this formula’s inputs.','The 40-hour window, editable 4/2-hour defaults and additive downtime are hypothetical. Deferred units are assumed to keep operating; failures and differences in actual service demand are not modeled.'],
+ ['Sustainability','Each completed replacement retires one device. The model counts retained devices and intended reuse, recycling or holding.','The e-waste report [R4] explains why the disposition of retired electronics matters. NIST [R2] supports validating sanitization so data is protected.','Only adequately sanitized devices are routed to intended reuse or recycling under our policy. Storage is not recovery. No downstream treatment, emissions or material savings are measured.'],
+ ['Privacy','Unverified retired devices = number replaced if the adequate-sanitization option is not selected, otherwise zero. Proposed reuse of unverified units is blocked.','NIST §§4.5.1–4.5.2 [R2] grounds completion verification and effectiveness validation. ACM §1.6 [R7] supplies the privacy rationale.','“Verified” assumes both successful completion and an appropriate, effective method. The hold rule is illustrative; sensitivity is qualitative. The count is not a breach estimate, and retirement checks do not establish who can access data during repair.'],
+ ['Fairness','Apply Jain’s J = (sum of fulfillment ratios)² ÷ (number of units with positive demand × sum of squared ratios). When all ratios are zero, J is undefined.','Jain et al. [R3] supply the formula. ACM §1.4 [R7] supports considering fair participation.','We use allocated devices ÷ fictional demand. Need-based ranks the greatest known unmet share; equal allocation uses the fewest served; the request queue follows a fixed unit order. Equal low fulfillment can produce J = 1. Read it alongside overall needs met and each unit’s allocation.'],
+ ['Governance','Count the safeguards attached to each modeled governance option. No weighted ethical score is calculated.','NIST CSF 2.0 [R5] supports considering stakeholder needs and leadership accountability; ACM §1.4 [R7] supports fair participation.','The checklist and the rule that consultation reveals one unit’s demand are fictional. Counting safeguards does not measure their quality, compliance or a real-world consultation effect.']
+].map(([name,rule,evidence,assumption])=>`<details open><summary>${name}</summary><p>${rule}</p><p><strong>Evidence supports:</strong> ${evidence}</p><p><strong>Our model assumes:</strong> ${assumption}</p></details>`).join('');
+const sample={...cases[0],count:20,repair:20,replacement:20,repairHours:4,replaceHours:2,governance:'transparent',priority:'need',disposal:'reuse',sanitize:'verified'};
+const ex=(p,c)=>evaluate({...sample,...c},p);const f=(r)=>r.a.join('/');
+$('workedExamples').innerHTML=`<p><strong>Strategy × sanitization [R2]:</strong> verified → basic changes unverified retired devices from ${ex('repair',{}).unverified} to ${ex('repair',{sanitize:'basic'}).unverified} for repair, versus ${ex('replace',{}).unverified} to ${ex('replace',{sanitize:'basic'}).unverified} for replacement. Retirement creates additional sanitization obligations.</p><p><strong>Strategy × disposition [R4]:</strong> storage → reuse changes designated reuse from ${ex('repair',{disposal:'storage'}).reuse} to ${ex('repair',{}).reuse} for repair, versus ${ex('replace',{disposal:'storage'}).reuse} to ${ex('replace',{}).reuse} for replacement.</p><p><strong>Governance × allocation [R3,R5]:</strong> with six repair slots, committee → consultation changes need-based allocations ${f(ex('repair',{repair:6,governance:'committee'}))} → ${f(ex('repair',{repair:6}))}; equal allocation ${f(ex('repair',{repair:6,governance:'committee',priority:'equal'}))} → ${f(ex('repair',{repair:6,priority:'equal'}))}. Fictional information-access assumption, not a measured effect.</p><p><strong>Disposition × sanitization [R2]:</strong> verified → basic changes proposed reuse releases blocked from ${ex('replace',{}).release} to ${ex('replace',{sanitize:'basic'}).release} for reuse, versus ${ex('replace',{disposal:'storage'}).release} to ${ex('replace',{disposal:'storage',sanitize:'basic'}).release} for storage. Controlled holding is not proof of safe storage.</p>
+<details><summary>Evidence and assumptions behind the four examples</summary>
+<ul>
+<li><strong>Strategy × sanitization:</strong> [R2] supports checking sanitization effectiveness. <strong>Assumption:</strong> only replacements create a retirement event and all retired devices follow the selected sanitization policy.</li>
+<li><strong>Strategy × disposition:</strong> [R4] explains the relevance of reuse and recovery. <strong>Assumption:</strong> replacements retire one device each; the selected destination is an intended route, not a measured outcome.</li>
+<li><strong>Governance × allocation:</strong> [R5, R7] support considering stakeholders and fair participation; [R3] supplies only the metric. <strong>Assumption:</strong> consultation reveals the third unit’s fictional demand to the need-based rule; equal allocation does not use that information to rank units.</li>
+<li><strong>Disposition × sanitization:</strong> [R2] supports validating effectiveness for the intended disposition. <strong>Assumption:</strong> the simulator blocks basic/unverified reuse and counts it as held, not an actual transfer or breach.</li>
+</ul></details>`;
+const originalUpdate=updateHybrid;
+function funding(r){const x=inputs();return `<div class="summary-stats"><div><small>Computers receiving help</small><strong>${r.repaired+r.replaced} of ${x.count}</strong><span>${r.repaired} repairs · ${r.replaced} replacements</span></div><div><small>Still waiting</small><strong>${r.deferred}</strong><span>${r.deferred?'Capacity is limited':'All planned work can proceed'}</span></div><div><small>Unused repair slots</small><strong>${x.repair-r.repaired}</strong></div><div><small>Unused replacement devices</small><strong>${x.replacement-r.replaced}</strong></div></div>`}
+function people(r){const x=inputs(), other=evaluate({...x,governance:x.governance==='transparent'?'committee':'transparent'},r.p);const names=['Computer lab','Administrative office','Underserved unit'];const changes=names.map((n,i)=>({n,d:r.a[i]-other.a[i]})).filter(v=>v.d);const comparison=x.governance==='transparent'?'committee review':'open consultation';const tradeoff=r.p==='repair'?'Repair keeps existing computers in use, but does not extend software security support.':r.p==='replace'?'New computers improve support coverage, but retired devices need responsible handling.':'Replacing in phases spreads upgrades across the fleet, while some older computers remain in use.';return `<div class="plain-summary"><section><h4>Who benefits?</h4><p>${r.repaired+r.replaced?`${r.repaired+r.replaced} computers receive planned work within capacity (${r.repaired} repaired, ${r.replaced} replaced).`:'No repair or replacement work can proceed.'}</p></section><section><h4>Who waits?</h4><p>${r.deferred?`${r.deferred} computers must wait for available resources.`:'Nobody waits for available resources under this plan.'}</p></section><section><h4>What is the trade-off?</h4><p>${tradeoff}${r.deferred?' Some planned work must wait.':''}${r.unverified?' Retired devices lack verified data removal.':''}${r.held?` ${r.held} retired devices are held.`:''}</p></section><section><h4>Who gets help?</h4><div class="allocation-list">${names.map((n,i)=>`<div><span>${n}</span><strong>${r.demand[i]?r.a[i]+' of '+r.demand[i]:'Not applicable'}</strong></div>`).join('')}</div><p><strong>${r.repaired+r.replaced} of ${x.count}</strong> needs met.</p><p class="summary-muted">Compared with ${comparison}: ${changes.length?changes.map(v=>`${v.n} receives ${Math.abs(v.d)} ${v.d>0?'more':'fewer'}`).join('; ')+'.':'The allocation stays the same.'}</p></section>${r.replaced===0?'<section><h4>Old computers and privacy</h4><p>No computers are retired. Disposal and retirement data removal do not affect this plan. Data still needs protection during maintenance.</p></section>':''}</div>`}
+updateHybrid=function(){originalUpdate();
+const glance=$('planGlanceStats'), policyGlance=$('policyGlanceStats');
+if(invalidInput()){glance.textContent=policyGlance.textContent='Enter valid case details to see the impact.';return;}
+const x=inputs(),r=evaluate(x,policy);
+if(stage===2){
+ const stats=`<div><small>Devices served</small><strong>${r.repaired+r.replaced} of ${x.count}</strong></div><div><small>Still waiting</small><strong>${r.deferred}</strong></div><div><small>Eligible for updates</small><strong>${r.supported} of ${x.count}</strong></div>`;
+ if(glance.innerHTML!==stats)glance.innerHTML=stats;
+}
+if(stage===4){
+ const underserved=r.demand[2]?`${r.a[2]} of ${r.demand[2]}`:'N/A';
+ const unverified=r.replaced?`${r.unverified} of ${r.replaced}`:'No retirees';
+ const stats=`<div><small>Underserved unit served</small><strong>${underserved}</strong></div><div><small>Retired devices unverified</small><strong>${unverified}</strong></div><div><small>Retired devices held</small><strong>${r.held}</strong></div><div><small>Governance safeguards</small><strong>${r.safeguards.length}</strong></div>`;
+ if(policyGlance.innerHTML!==stats)policyGlance.innerHTML=stats;
+}
+
+$('setupSummary').innerHTML=`<span class="setup-facts"><span><small>Computers</small><strong>${x.count}</strong></span><span><small>Available resources</small><strong>${x.repair} repairs · ${x.replacement} replacements</strong></span><span><small>Security updates</small><strong>${x.support==='ending'?'Ending soon':x.support==='expired'?'Not available':'Active'}</strong></span></span><small class="summary-muted">Choosing a different situation loads its own example values.</small>`;$('caseContext').textContent=cases[caseIndex].name+' · '+x.repair+' repair slots · '+x.replacement+' replacements';$('planSummary').innerHTML=funding(r)+people(r);$('policySummary').innerHTML=funding(r)+people(r);$('policyImpact').innerHTML=cards(r);$('resultFunding').innerHTML=funding(r);};
+const originalResults=renderResults;renderResults=function(){originalResults();const r=evaluate(inputs(),policy);$('decisionTradeoffs').innerHTML=people(r);$('stakeholders').textContent='';$('ethicalText').innerHTML='<button class="btn" onclick="openImpact()">View calculations</button>';};
+for(const b of $('simSteps').querySelectorAll('.step'))b.onclick=()=>next(Number(b.dataset.stage));for(const id of [...caseIds,'governance','disposal'])$(id).addEventListener('input',()=>{updateHybrid();if(stage===3&&!invalidInput())renderResults()});renderCases();selectCase(0,true);addEventListener('hashchange',()=>renderPage(true));renderPage(false);
+
+const fieldHelpText={"repair": "Available repair slots limit repairs during the fictional period.", "replacement": "Available replacement devices limit upgrades and retirement.", "count": "Fleet size determines planned work, coverage denominators and fictional departmental demand.", "repairHours": "Estimated repair downtime affects available device-hours. This is an editable hypothetical input, not measured reliability data.", "replaceHours": "Estimated replacement downtime affects available device-hours. This is an editable hypothetical input.", "support": "Active or expired support affects support coverage; ending support is flagged separately. See R1.", "sensitivity": "Information sensitivity informs qualitative privacy concerns, not a numerical risk multiplier. See R2.", "sanitize": "The selected procedure determines whether adequate sanitization is assumed and whether reuse can proceed. See R2.", "priority": "The allocation rule determines which units receive completed interventions and affects needs fulfillment and fairness. See R3 for the metric only; allocation rules are hypothetical.", "governance": "The selected process determines modeled safeguards and whether previously undocumented needs are visible. See R5; scenario definitions require group approval.", "disposal": "The intended destination determines reuse, recycling or holding of retired equipment, subject to sanitization. See R2 and R4."};
+for(const [id,help] of Object.entries(fieldHelpText)){const field=$(id).closest(".field");field.insertAdjacentHTML("beforeend",`<details class="field-help"><summary>Why are we asking?</summary><p>${help}</p></details>`);}
+(function enhanceControls(){
+ const svg=(path)=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+ const icons={support:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',sensitivity:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',sanitize:'<path d="m4 15 9-9 7 7-8 8H9Z"/><path d="m10 9 7 7M4 21h16"/>',priority:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/>',governance:'<path d="M3 4h18v13H9l-6 4Z"/><path d="M7 8h10M7 12h7"/>',disposal:'<path d="m8 5 4-3 4 3M12 2v7m7 2 3 4-3 4m3-4h-7M5 19l-3-4 3-4m-3 4h7"/>'};
+ const controls=[];let active=null;
+ for(const select of document.querySelectorAll('.field select')){
+  const label=select.closest('.field').querySelector('label');const wrap=document.createElement('div');wrap.className='custom-select';const trigger=document.createElement('button');trigger.type='button';trigger.className='select-trigger';trigger.id=select.id+'-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',select.id+'-menu');label.id=select.id+'-label';trigger.setAttribute('aria-labelledby',label.id+' '+select.id+'-display');trigger.innerHTML=`<span class="select-symbol">${svg(icons[select.id]||'<circle cx="12" cy="12" r="8"/>')}</span><span class="select-copy" id="${select.id}-display"></span><span class="select-chevron">${svg('<path d="m6 9 6 6 6-6"/>')}</span>`;
+  const menu=document.createElement('div');menu.className='select-menu';menu.id=select.id+'-menu';menu.hidden=true;menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',label.id);const opts=Array.from(select.options).map((o,i)=>{const b=document.createElement('button');b.type='button';b.className='select-option';b.setAttribute('role','option');b.tabIndex=-1;const t=document.createElement('span');t.textContent=o.textContent;b.append(t);b.insertAdjacentHTML('beforeend',`<span class="option-check">${svg('<path d="m5 12 4 4L19 6"/>')}</span>`);b.addEventListener('click',()=>{select.selectedIndex=i;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));sync();close(true)});menu.append(b);return b});
+  function sync(){trigger.querySelector('.select-copy').textContent=select.options[select.selectedIndex]?.textContent||'Choose an option';opts.forEach((b,i)=>b.setAttribute('aria-selected',String(i===select.selectedIndex)))}
+  function close(focus=false){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(active===close)active=null;if(focus)trigger.focus()}
+  function open(){if(active&&active!==close)active();sync();menu.hidden=false;trigger.setAttribute('aria-expanded','true');active=close;opts[Math.max(0,select.selectedIndex)]?.focus()}
+  trigger.addEventListener('click',()=>menu.hidden?open():close(true));trigger.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open()}});menu.addEventListener('keydown',e=>{const i=opts.indexOf(document.activeElement);if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();opts[e.key==='Home'?0:e.key==='End'?opts.length-1:(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length].focus()}else if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab'){close(true)}});wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))close()});document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close()});select.addEventListener('change',sync);select.after(wrap);wrap.append(trigger,menu);select.hidden=true;label.htmlFor=trigger.id;controls.push(sync);sync();
+ }
+ const original=selectCase;selectCase=function(...args){const result=original.apply(this,args);controls.forEach(fn=>fn());return result};
+ for(const input of document.querySelectorAll('.field input[type=number]')){const shell=document.createElement('div');const currency=false;shell.className='number-shell '+(currency?'has-prefix':'has-suffix');input.before(shell);shell.append(input);const unit=document.createElement('span');unit.className='unit';unit.setAttribute('aria-hidden','true');unit.textContent=['repairHours','replaceHours'].includes(input.id)?'hours':'devices';shell.append(unit)}
+})();
+
+
+for(const d of $('rules').querySelectorAll('p'))d.innerHTML=d.innerHTML.replace(/R[1-6]/g,id=>{const ref=refs.find(r=>r[0]===id);return `<a href="${ref[2]}" target="_blank" rel="noopener">${id}</a>`});
+
+
+renderComparison=function(){if(invalidInput())return;const x=inputs(), ps=Object.keys(policies), rs=ps.map(p=>evaluate(x,p));const names=['Resource utilization','Devices eligible for security updates','Availability (40 hours)','Old devices','Privacy','Fairness and access','Governance safeguards'];const table=$('resultComparison').closest('table');table.tHead.innerHTML='<tr><th scope="col">Impact</th>'+ps.map(p=>`<th scope="col" class="${p===policy?'chosen-plan':''}">${policies[p]}${p===policy?'<small>Selected plan</small>':''}</th>`).join('')+'</tr>';$('resultComparison').innerHTML=names.map((n,i)=>`<tr><th scope="row">${n}</th>${rs.map((r,j)=>`<td class="${ps[j]===policy?'chosen-plan':''}"><strong>${r.metrics[i][1]}</strong><details><summary>Details</summary><p>${r.metrics[i][2]}</p></details></td>`).join('')}</tr>`).join('');};
+const oldPeople=people;people=function(r){return oldPeople(r).replace(/<p><strong>Risk bearers:<\/strong>[^<]*<\/p>/,`<p><strong>Who waits:</strong> ${r.deferred} devices await planned work within capacity.${r.unverified?' '+r.unverified+' retired devices lack verified data removal.':''}${r.held?' '+r.held+' retired devices are held.':''}</p>`);};
+updateHybrid();if(stage===3&&!invalidInput())renderResults();
+
+
+const previousUpdate=updateHybrid;
+for(const id of ['sanitize','priority','governance','disposal']){const el=document.createElement('div');el.className='choice-feedback';el.id='feedback-'+id;el.setAttribute('aria-live','polite');$(id).closest('.field').append(el);}
+updateHybrid=function(){previousUpdate();if(invalidInput())return;const r=evaluate(inputs(),policy);for(const [id,i] of [['sanitize',4],['priority',5],['governance',6],['disposal',3]]){$('feedback-'+id).textContent=r.metrics[i][1]+' — '+r.metrics[i][2];}};
+updateHybrid();
+
+// Animate the native disclosure without changing its keyboard semantics.
+(()=>{const d=document.getElementById('stakeholderDisclosure'),s=d.querySelector('summary'),b=d.querySelector('.stakeholder-body');let anim;
+s.addEventListener('click',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!d.animate)return;e.preventDefault();if(anim)return;const closing=d.open,start=d.offsetHeight;if(!closing)d.open=true;const end=closing?s.offsetHeight+2:d.offsetHeight;d.style.overflow='hidden';anim=d.animate([{height:start+'px'},{height:end+'px'}],{duration:230,easing:'ease-in-out'});anim.onfinish=()=>{if(closing)d.open=false;d.style.overflow='';anim=null;};});
+})();
+</script></body>
+</html>
